@@ -56,7 +56,7 @@ def main():
                 grid_x = mx // TILE_SIZE
                 grid_y = my // TILE_SIZE
 
-                if (grid_x, grid_y) not in occupied_tiles:
+                if (grid_x, grid_y) not in occupied_tiles and mx < GAME_WIDTH:
                     center_x = grid_x * TILE_SIZE + TILE_SIZE // 2
                     center_y = grid_y * TILE_SIZE + TILE_SIZE // 2
                     towers.add(Tower((center_x, center_y)))
@@ -73,7 +73,7 @@ def main():
             enemies.update(dt)
 
             for enemy in enemies:
-                if enemy.pos.x >= 800:
+                if enemy.pos.x >= GAME_WIDTH:
                     player_health -= 1
                     enemy.kill()
 
@@ -81,14 +81,14 @@ def main():
             towers.update(dt, enemies, projectiles)
             projectiles.update(dt)
 
-            screen.fill(BLACK)
+            screen.fill(GREEN)
 
-            for x in range(0, WIDTH, TILE_SIZE):
+            for x in range(0, GAME_WIDTH + 1, TILE_SIZE): #+1 because its not inclusive
                 pygame.draw.line(screen, GRAY, (x, 0), (x, HEIGHT))
             for y in range(0, HEIGHT, TILE_SIZE):
                 pygame.draw.line(screen, GRAY, (0, y), (WIDTH, y) )
 
-            pygame.draw.lines(screen, GREEN, False, waypoints, 6)
+            pygame.draw.lines(screen, BLUE, False, waypoints, 6)
 
             for tower in towers:
                 pygame.draw.circle(screen, (40, 60, 80), tower.pos, tower.range, 1)
@@ -96,6 +96,8 @@ def main():
             towers.draw(screen)
             enemies.draw(screen)
             projectiles.draw(screen)
+            pygame.draw.rect(screen, WHITE, (GAME_WIDTH, 0, SHOP_WIDTH, HEIGHT))
+            pygame.draw.rect(screen, BLACK, (GAME_WIDTH, 0, SHOP_WIDTH=0, 0))
 
             coin_timer += dt
             if coin_timer >= coin_int:
