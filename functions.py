@@ -22,7 +22,7 @@ YELLOW = (240, 200, 15)
 kills = [0]
 
 class Enemy(pygame.sprite.Sprite):
-    def __init__(self, waypoints, image_cycle, kills):
+    def __init__(self, waypoints, image_cycle, kills, coins_count):
         super().__init__()
 
         self.waypoints = [pygame.math.Vector2(p) for p in waypoints]
@@ -34,6 +34,7 @@ class Enemy(pygame.sprite.Sprite):
 
         self.target_index = 1
         self.speed = 120
+        self.coins_count = coins_count
 
 
     def update(self, dt):
@@ -56,6 +57,7 @@ class Enemy(pygame.sprite.Sprite):
         if self.health <= 0:
             self.kill()
             self.kills[0] += 1
+            self.coins_count[0] += 1
 
 class Projectile(pygame.sprite.Sprite):
         def __init__(self, start_pos, target, damage):
@@ -83,25 +85,38 @@ class Projectile(pygame.sprite.Sprite):
                 self.rect.center = self.pos
 
 class Tower(pygame.sprite.Sprite):
-    def __init__(self, pos):
+    def __init__(self, pos, cannon1, cannon2, cannon3, range =160, dmg = 70, cooldown = 1.5):
         super().__init__()
-        self.image = pygame.Surface((40,40))
-        self.image.fill(BLUE)
+        self.cannon1 = cannon1
+        self.cannon2 = cannon2
+        self.cannon3 = cannon3
+        self.image = self.cannon1
         self.rect = self.image.get_rect(center=pos)
 
         self.pos = pygame.math.Vector2(pos)
-        self.range = 160
-        self.damage = 35
-        self.cooldown = .8
+        self.range = range
+        self.damage = dmg
+        self.cooldown = cooldown
         self.timer = 0
 
     def update(self, dt, enemies, projectiles):
-        self.timer += dt
-        if self.timer >= self.cooldown:
-            target = self.find_target(enemies)
-            if target:
+        target = self.find_target(enemies)
+
+        if self.image == self.cannon3 and self.timer < .15:
+            self.timer += dt
+            return
+        if target:
+            self.timer += dt
+
+            if self.timer >= self.cooldown:
                 projectiles.add(Projectile(self.pos, target, self.damage))
+                self.image = self.cannon3
                 self.timer = 0
+            else:
+                self.image = self.cannon2
+        else:
+            self.image = self.cannon1
+
     def find_target(self, enemies):
         for enemy in enemies:
             if self.pos.distance_to(enemy.pos) <= self.range:
